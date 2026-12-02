@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SmartRead - My Saved Learning Paths</title>
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@3.4.1/dist/css/bootstrap.min.css">
+    <style>
+        body { background: #f4f6f9; font-family: Arial, sans-serif; }
+        .navbar { background: #00a65a; border-radius: 0; }
+        .navbar a { color: white !important; }
+        .container { max-width: 900px; }
+        .page-heading { margin: 35px 0 25px; }
+        .path-card {
+            background: white; padding: 22px; margin: 20px 0;
+            border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.08);
+        }
+        .book-card {
+            background: #f4f6f9; padding: 14px; margin: 10px 0;
+            border-radius: 7px;
+        }
+        .empty-state {
+            background: white; padding: 35px; border-radius: 10px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+<nav class="navbar">
+    <div class="container">
+        <a class="navbar-brand" href="/">SmartRead</a>
+        <ul class="nav navbar-nav">
+            <li><a href="/">Home</a></li>
+            <li><a href="/learning-path">Learning Paths</a></li>
+            <li><a href="/my-library">My Library</a></li>
+            <li><a href="/dashboard">Dashboard</a></li>
+        </ul>
+        <ul class="nav navbar-nav navbar-right">
+            <li><a href="/logout">Logout</a></li>
+        </ul>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="page-heading">
+        <h1>My Saved Learning Paths</h1>
+        <p>View and manage the learning plans you have saved.</p>
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="alert alert-info">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    {% if saved_paths %}
+        {% for path in saved_paths %}
+            <div class="path-card">
+                <h2>{{ path['goal'] }}</h2>
+                <p><strong>Level:</strong> {{ path['level'] or 'Not specified' }}</p>
+                <p><strong>Study hours per week:</strong>
+                    {{ path['study_hours'] or 'Not specified' }}</p>
+                <p><strong>Saved on:</strong> {{ path['created_at'] }}</p>
+
+                <h3>Books in this learning path</h3>
+                {% for book in path['books'] %}
+                    <div class="book-card">
+                        <h4>{{ book.get('title', 'Untitled') }}</h4>
+                        <p><strong>Author:</strong> {{ book.get('author', 'Unknown') }}</p>
+                        <p><strong>Topic:</strong> {{ book.get('topic', 'N/A') }}</p>
+                        <p><strong>Difficulty:</strong> {{ book.get('difficulty', 'N/A') }}</p>
+                        <p><strong>Estimated hours:</strong> {{ book.get('estimated_hours', 'N/A') }}</p>
+                    </div>
+                {% else %}
+                    <p>No book details are available for this saved path.</p>
+                {% endfor %}
+
+                <form method="POST"
+                      action="{{ url_for('remove_learning_path', path_id=path['id']) }}"
+                      onsubmit="return confirm('Delete this saved learning path?');">
+                    <button type="submit" class="btn btn-danger">
+                        Delete Learning Path
+                    </button>
+                </form>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <h2>No Saved Learning Paths Yet</h2>
+            <p>Generate a learning path and save it to see it here.</p>
+            <a href="{{ url_for('learning_path') }}" class="btn btn-success">
+                Generate a Learning Path
+            </a>
+        </div>
+    {% endif %}
+
+    <p class="text-center">
+        <a href="/">Home</a> |
+        <a href="/learning-path">Generate New Learning Path</a> |
+        <a href="/my-library">My Library</a>
+    </p>
+</div>
+</body>
+</html>

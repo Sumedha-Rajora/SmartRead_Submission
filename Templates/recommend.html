@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SmartRead - Book Recommendations</title>
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@3.4.1/dist/css/bootstrap.min.css">
+    <style>
+        body { background: #111; color: white; font-family: Arial, sans-serif; }
+        .navbar { background: #00a65a; border-radius: 0; }
+        .navbar a { color: white !important; }
+        .page-title { margin: 35px 0 25px; }
+        .book-card {
+            background: #222; border-radius: 10px; padding: 18px;
+            margin: 18px 0; min-height: 390px; text-align: center;
+        }
+        .book-card img { height: 190px; max-width: 100%; object-fit: contain; }
+        .book-card h4 { min-height: 42px; }
+        .alert { color: #333; }
+    </style>
+</head>
+<body>
+<nav class="navbar">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/">SmartRead</a>
+        <ul class="nav navbar-nav">
+            <li><a href="/">Home</a></li>
+            <li class="active"><a href="/recommend">Recommend</a></li>
+            <li><a href="/learning-path">Learning Paths</a></li>
+            <li><a href="/my-library">My Library</a></li>
+            <li><a href="/dashboard">Dashboard</a></li>
+        </ul>
+        <ul class="nav navbar-nav navbar-right">
+            {% if session.get('user_id') %}
+                <li><a href="/logout">Logout</a></li>
+            {% else %}
+                <li><a href="/login">Login</a></li>
+                <li><a href="/register">Register</a></li>
+            {% endif %}
+        </ul>
+    </div>
+</nav>
+
+<div class="container">
+    <h1 class="page-title">Find Books Similar to Your Favourite Book</h1>
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="alert alert-info">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    {% if error %}
+        <div class="alert alert-warning">{{ error }}</div>
+    {% endif %}
+
+    <form action="/recommend_books" method="POST">
+        <label for="user_input">Enter an exact book title from our collection</label>
+        <input id="user_input" name="user_input" type="text"
+               class="form-control" placeholder="Enter book title" required>
+        <br>
+        <button type="submit" class="btn btn-warning btn-lg">Recommend</button>
+    </form>
+
+    {% if data %}
+        <h2>Recommended Books</h2>
+        <div class="row">
+            {% for item in data %}
+                <div class="col-md-3 col-sm-6">
+                    <div class="book-card">
+                        <img src="{{ item[2] }}" alt="Cover of {{ item[0] }}">
+                        <h4>{{ item[0] }}</h4>
+                        <p>By {{ item[1] }}</p>
+                        <form action="/add-book" method="POST">
+                            <input type="hidden" name="title" value="{{ item[0] }}">
+                            <input type="hidden" name="author" value="{{ item[1] }}">
+                            <input type="hidden" name="image" value="{{ item[2] }}">
+                            <button type="submit" class="btn btn-success">
+                                Add to My Library
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+</body>
+</html>

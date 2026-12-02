@@ -1,0 +1,74 @@
+[
+  {
+    "title": "Python Crash Course",
+    "author": "Eric Matthes",
+    "topic": "Python Programming",
+    "difficulty": "Beginner",
+    "prerequisites": [],
+    "description": "Learn Python fundamentals, including variables, loops, functions, classes, and practical projects.",
+    "estimated_hours": 15
+  },
+  {
+    "title": "Automate the Boring Stuff with Python",
+    "author": "Al Sweigart",
+    "topic": "Python Programming",
+    "difficulty": "Beginner",
+    "prerequisites": [],
+    "description": "Learn to use Python for practical tasks, file handling, automation, and working with data.",
+    "estimated_hours": 12
+  },
+  {
+    "title": "Think Stats",
+    "author": "Allen B. Downey",
+    "topic": "Statistics",
+    "difficulty": "Intermediate",
+    "prerequisites": ["Python Programming"],
+    "description": "Explore probability, statistical distributions, and data analysis using Python.",
+    "estimated_hours": 12
+  },
+  {
+    "title": "Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow",
+    "author": "Aurélien Géron",
+    "topic": "Machine Learning",
+    "difficulty": "Intermediate",
+    "prerequisites": ["Python Programming", "Statistics"],
+    "description": "Study machine learning concepts and build practical models using popular Python libraries.",
+    "estimated_hours": 25
+  },
+  {
+    "title": "Deep Learning",
+    "author": "Ian Goodfellow, Yoshua Bengio, and Aaron Courville",
+    "topic": "Deep Learning",
+    "difficulty": "Advanced",
+    "prerequisites": ["Machine Learning", "Statistics"],
+    "description": "Learn the mathematical foundations and core concepts behind deep learning.",
+    "estimated_hours": 30
+  },
+  {
+    "title": "Introduction to Algorithms",
+    "author": "Thomas H. Cormen, Charles E. Leiserson, Ronald L. Rivest, and Clifford Stein",
+    "topic": "Data Structures and Algorithms",
+    "difficulty": "Advanced",
+    "prerequisites": ["Python Programming"],
+    "description": "Study algorithms, data structures, complexity analysis, and algorithmic problem-solving.",
+    "estimated_hours": 30
+  },
+  {
+    "title": "Learning Web Design",
+    "author": "Jennifer Niederst Robbins",
+    "topic": "Web Development",
+    "difficulty": "Beginner",
+    "prerequisites": [],
+    "description": "Learn the foundations of web development, including HTML, CSS, and website structure.",
+    "estimated_hours": 15
+  },
+  {
+    "title": "Fluent Python",
+    "author": "Luciano Ramalho",
+    "topic": "Python Programming",
+    "difficulty": "Advanced",
+    "prerequisites": ["Python Programming"],
+    "description": "Explore advanced Python features and write more expressive, idiomatic Python code.",
+    "estimated_hours": 25
+  }
+]

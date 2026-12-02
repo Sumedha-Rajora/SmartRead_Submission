@@ -1,0 +1,262 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartRead - Learning Paths</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px auto;
+            max-width: 750px;
+            padding: 20px;
+            background-color: #f4f6f9;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+        }
+
+        h1 {
+            color: #243b55;
+        }
+
+        label {
+            display: block;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        select, input, button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+
+        button {
+            margin-top: 25px;
+            background: #243b55;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #141e30;
+        }
+
+        .note {
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .book-card {
+            background: #f4f6f9;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 8px;
+        }
+
+        .save-button {
+            background: #198754;
+        }
+
+        .save-button:hover {
+            background: #146c43;
+        }
+
+        .flash-message {
+            padding: 12px;
+            background: #e8f5e9;
+            color: #256029;
+            border-radius: 6px;
+            margin: 15px 0;
+        }
+
+        a {
+            color: #243b55;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>SmartRead Learning Paths</h1>
+
+    <p class="note">
+        Build a learning path based on your goals, current level,
+        and available study time.
+    </p>
+
+    <!-- Flash messages -->
+
+    {% with messages = get_flashed_messages() %}
+        {% for message in messages %}
+            <div class="flash-message">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <!-- Learning Path Form -->
+
+    <form action="/learning-path" method="GET">
+
+        <label for="goal">What do you want to learn?</label>
+
+        <select id="goal" name="goal" required>
+            <option value="">Choose a topic</option>
+
+            {% for topic in topics %}
+                <option value="{{ topic }}"
+                    {% if selected_goal == topic %}selected{% endif %}>
+                    {{ topic }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label for="level">Your current level</label>
+
+        <select id="level" name="level" required>
+            <option value="Beginner"
+                {% if selected_level == 'Beginner' %}selected{% endif %}>
+                Beginner
+            </option>
+
+            <option value="Intermediate"
+                {% if selected_level == 'Intermediate' %}selected{% endif %}>
+                Intermediate
+            </option>
+
+            <option value="Advanced"
+                {% if selected_level == 'Advanced' %}selected{% endif %}>
+                Advanced
+            </option>
+        </select>
+
+        <label for="hours">Available study hours per week</label>
+
+        <input
+            type="number"
+            id="hours"
+            name="hours"
+            min="1"
+            max="80"
+            value="{{ study_hours if study_hours else 5 }}"
+            required
+        >
+
+        <button type="submit">
+            Build My Learning Path
+        </button>
+
+    </form>
+
+
+    <!-- Display Generated Learning Path -->
+
+    {% if learning_path_books %}
+
+        <hr>
+
+        <h2>Your Personalized Learning Path</h2>
+
+        <p>
+            <strong>Goal:</strong> {{ selected_goal }}
+            <br>
+
+            <strong>Level:</strong> {{ selected_level }}
+            <br>
+
+            <strong>Study hours per week:</strong> {{ study_hours }}
+            <br>
+
+            <strong>Total learning hours:</strong> {{ total_hours }}
+            <br>
+
+            <strong>Estimated completion:</strong> {{ estimated_weeks }} weeks
+        </p>
+
+        {% for book in learning_path_books %}
+
+            <div class="book-card">
+
+                <h3>Step {{ loop.index }}: {{ book.title }}</h3>
+
+                <p><strong>Author:</strong> {{ book.author }}</p>
+
+                <p><strong>Topic:</strong> {{ book.topic }}</p>
+
+                <p><strong>Difficulty:</strong> {{ book.difficulty }}</p>
+
+                <p><strong>Description:</strong> {{ book.description }}</p>
+
+                <p>
+                    <strong>Estimated hours:</strong>
+                    {{ book.estimated_hours }}
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+
+        <!-- Save Learning Path Button -->
+
+        <form action="/save-learning-path" method="POST">
+
+            <input
+                type="hidden"
+                name="goal"
+                value="{{ selected_goal }}"
+            >
+
+            <input
+                type="hidden"
+                name="level"
+                value="{{ selected_level }}"
+            >
+
+            <input
+                type="hidden"
+                name="hours"
+                value="{{ study_hours }}"
+            >
+
+            <input
+                type="hidden"
+                name="path_data"
+                value="{{ learning_path_books | tojson | forceescape }}"
+            >
+
+            <button type="submit" class="save-button">
+                Save This Learning Path
+            </button>
+
+        </form>
+
+    {% endif %}
+
+    <hr>
+
+    <p>
+        <a href="/my-learning-paths">View My Saved Learning Paths</a>
+    </p>
+
+    <p>
+        <a href="/">Back to Home</a>
+    </p>
+
+</div>
+
+</body>
+</html>

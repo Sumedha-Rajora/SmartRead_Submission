@@ -1,0 +1,235 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>SmartRead - My Library</title>
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/dist/css/bootstrap.min.css">
+
+    <style>
+        body {
+            background: #f4f7f6;
+            font-family: Arial, sans-serif;
+        }
+
+        .navbar {
+            background: #00a65a;
+            border-radius: 0;
+            padding: 8px;
+        }
+
+        .navbar a {
+            color: white !important;
+        }
+
+        .page-heading {
+            margin-top: 35px;
+            margin-bottom: 25px;
+        }
+
+        .book-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            min-height: 340px;
+            text-align: center;
+        }
+
+        .book-card img {
+            height: 170px;
+            max-width: 130px;
+            object-fit: contain;
+            margin-bottom: 15px;
+        }
+
+        .book-card h4 {
+            font-weight: bold;
+            min-height: 40px;
+        }
+
+        .status-form {
+            margin-top: 15px;
+        }
+
+        .empty-library {
+            background: white;
+            padding: 45px 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .status-label {
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="container">
+
+        <div class="navbar-header">
+            <a class="navbar-brand" href="/">
+                SmartRead
+            </a>
+        </div>
+
+        <ul class="nav navbar-nav">
+            <li><a href="/">Home</a></li>
+            <li><a href="/recommend">Recommend</a></li>
+            <li><a href="/learning-path">Learning Paths</a></li>
+            <li class="active"><a href="/my-library">My Library</a></li>
+        </ul>
+
+        <ul class="nav navbar-nav navbar-right">
+            <li>
+                <a href="/logout">Logout</a>
+            </li>
+        </ul>
+
+    </div>
+</nav>
+
+
+<div class="container">
+
+    <div class="page-heading">
+        <h2>My Personal Library</h2>
+
+        <p>Welcome, {{ session_user_name }}!</p>
+
+        <p>
+            Organize your books and track your reading journey.
+        </p>
+    </div>
+
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-info">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+
+    {% if saved_books %}
+
+        <div class="row">
+
+            {% for book in saved_books %}
+
+                <div class="col-md-4 col-sm-6">
+
+                    <div class="book-card">
+
+                        {% if book['book_image'] %}
+                            <img src="{{ book['book_image'] }}"
+                                 alt="{{ book['book_title'] }}">
+                        {% else %}
+                            <div style="height:170px; padding:65px 0;">
+                                <span class="glyphicon glyphicon-book"
+                                      style="font-size:45px;">
+                                </span>
+                            </div>
+                        {% endif %}
+
+                        <h4>{{ book['book_title'] }}</h4>
+
+                        <p>
+                            By {{ book['book_author'] or 'Unknown Author' }}
+                        </p>
+
+                        <div class="status-label">
+                            <strong>Reading Status:</strong>
+                        </div>
+
+                        <form method="POST"
+                              action="/update-status/{{ book['id'] }}"
+                              class="status-form">
+
+                            <select name="status"
+                                    class="form-control"
+                                    onchange="this.form.submit()">
+
+                                <option value="Want to Read"
+                                    {% if book['status'] == 'Want to Read' %}
+                                        selected
+                                    {% endif %}>
+                                    Want to Read
+                                </option>
+
+                                <option value="Currently Reading"
+                                    {% if book['status'] == 'Currently Reading' %}
+                                        selected
+                                    {% endif %}>
+                                    Currently Reading
+                                </option>
+
+                                <option value="Completed"
+                                    {% if book['status'] == 'Completed' %}
+                                        selected
+                                    {% endif %}>
+                                    Completed
+                                </option>
+
+                            </select>
+
+                        </form>
+
+                        <form method="POST"
+                              action="/delete-book/{{ book['id'] }}"
+                              style="margin-top:12px;">
+
+                            <button type="submit"
+                                    class="btn btn-danger btn-sm"
+                                    onclick="return confirm('Remove this book from your library?');">
+
+                                <span class="glyphicon glyphicon-trash"></span>
+                                Remove Book
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-library">
+
+            <span class="glyphicon glyphicon-book"
+                  style="font-size:55px; color:#00a65a;">
+            </span>
+
+            <h3>Your library is empty!</h3>
+
+            <p>Start adding books to build your personal reading collection.</p>
+
+            <a href="/recommend" class="btn btn-success">
+                Discover Books
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>
